@@ -46,6 +46,17 @@ describe("urlCodec", () => {
     expect(decode(`#v1.${chars.join("")}`).colors.center).toBe("White");
   });
 
+  it("records overlaps only when they are off", () => {
+    const off = encode(blankColors(), "none", false);
+    expect(off).toBe(`#v1.${"0".repeat(33)}.ov=0`);
+    expect(decode(off).overlaps).toBe(false);
+    expect(decode(encode(blankColors(), "beach", false)).background).toBe(
+      "beach",
+    );
+    expect(decode(`#v1.${"0".repeat(33)}`).overlaps).toBe(true);
+    expect(decode("").overlaps).toBe(true);
+  });
+
   it("ignores an unknown background", () => {
     expect(decode(`#v1.${"0".repeat(33)}.bg=moon`).background).toBe("none");
   });

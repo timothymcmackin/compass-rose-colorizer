@@ -12,6 +12,8 @@ export default function Toolbar({
   onBackgroundChange,
   hideOutlines,
   onToggleOutlines,
+  showOverlaps,
+  onToggleOverlaps,
   onCopyLink,
   onDownloadPng,
   onDownloadSvg,
@@ -38,6 +40,14 @@ export default function Toolbar({
           onChange={onToggleOutlines}
         />
         Outlines
+      </label>
+      <label className="toggle">
+        <input
+          type="checkbox"
+          checked={showOverlaps}
+          onChange={onToggleOverlaps}
+        />
+        Backlit overlaps
       </label>
       <label className="select">
         Background

@@ -1,23 +1,20 @@
-import { PANELS, LEADING_EDGE, VIEWBOX } from "../kite/panels.js";
-import { HEX_BY_NAME, DEFAULT_COLOR } from "../kite/palette.js";
+import { createElement } from "react";
+import { renderToStaticMarkup } from "react-dom/server";
+import Kite from "../components/Kite.jsx";
+import { VIEWBOX } from "../kite/panels.js";
 
-const esc = (s) => String(s).replace(/&/g, "&amp;").replace(/"/g, "&quot;");
-
-/** A standalone SVG document of the colored kite (no background). */
-export function buildSvgString(colors, { hideOutlines = false } = {}) {
-  const { x, y, width, height } = VIEWBOX;
-  const stroke = hideOutlines ? "none" : "#000000";
-  const paths = PANELS.map((p) => {
-    const fill = HEX_BY_NAME[colors[p.id] || DEFAULT_COLOR];
-    const transform = p.transform ? ` transform="${esc(p.transform)}"` : "";
-    return `  <path id="${p.id}" d="${esc(p.d)}"${transform} fill="${fill}" stroke="${stroke}"/>`;
-  }).join("\n");
-  return `<?xml version="1.0" encoding="UTF-8"?>
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="${x} ${y} ${width} ${height}" width="${width}" height="${height}">
-  <polygon points="${esc(LEADING_EDGE.points)}" transform="${esc(LEADING_EDGE.transform)}" fill="#000000"/>
-${paths}
-</svg>
-`;
+/**
+ * A standalone SVG document of the colored kite (no background). It uses the
+ * same Kite component as the screen, so downloads match what you see.
+ */
+export function buildSvgString(
+  colors,
+  { hideOutlines = false, showOverlaps = true } = {},
+) {
+  const markup = renderToStaticMarkup(
+    createElement(Kite, { colors, hideOutlines, showOverlaps, standalone: true }),
+  );
+  return `<?xml version="1.0" encoding="UTF-8"?>\n${markup}\n`;
 }
 
 /** e.g. "compass-rose-20261222-1430" */
@@ -60,7 +57,10 @@ export function downloadSvg(colors, options) {
  * @param {string|null} backgroundSrc URL of a background image, or null for
  *   a transparent background.
  */
-export async function downloadPng(colors, { hideOutlines, backgroundSrc }) {
+export async function downloadPng(
+  colors,
+  { hideOutlines, showOverlaps, backgroundSrc },
+) {
   const scale = 2;
   const pad = 0.06; // fraction of the canvas left empty around the kite
   const width = VIEWBOX.width * scale;
@@ -79,7 +79,7 @@ export async function downloadPng(colors, { hideOutlines, backgroundSrc }) {
     ctx.drawImage(bg, (canvas.width - w) / 2, (canvas.height - h) / 2, w, h);
   }
 
-  const svgBlob = new Blob([buildSvgString(colors, { hideOutlines })], {
+  const svgBlob = new Blob([buildSvgString(colors, { hideOutlines, showOverlaps })], {
     type: "image/svg+xml",
   });
   const svgUrl = URL.createObjectURL(svgBlob);

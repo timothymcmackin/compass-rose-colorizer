@@ -23,6 +23,7 @@ export default function App() {
   const [selectedColor, setSelectedColor] = useState(DEFAULT_COLOR);
   const [mirror, setMirror] = useState(true);
   const [hideOutlines, setHideOutlines] = useState(false);
+  const [showOverlaps, setShowOverlaps] = useState(initial.overlaps);
   const [notice, setNotice] = useState(null);
   const noticeTimer = useRef(null);
 
@@ -34,7 +35,7 @@ export default function App() {
   useEffect(() => () => clearTimeout(noticeTimer.current), []);
 
   // Keep the address bar in sync with the design, so the URL is the save.
-  const hash = encode(design.colors, background);
+  const hash = encode(design.colors, background, showOverlaps);
   useEffect(() => {
     if (window.location.hash !== hash) {
       window.history.replaceState(null, "", hash);
@@ -47,6 +48,7 @@ export default function App() {
       const decoded = decode(window.location.hash);
       dispatch({ type: "load", colors: decoded.colors });
       setBackground(decoded.background);
+      setShowOverlaps(decoded.overlaps);
     };
     window.addEventListener("hashchange", onHashChange);
     return () => window.removeEventListener("hashchange", onHashChange);
@@ -100,6 +102,7 @@ export default function App() {
     try {
       await downloadPng(design.colors, {
         hideOutlines,
+        showOverlaps,
         backgroundSrc: backgroundUrl(background),
       });
     } catch (err) {
@@ -146,9 +149,13 @@ export default function App() {
         onBackgroundChange={setBackground}
         hideOutlines={hideOutlines}
         onToggleOutlines={() => setHideOutlines((h) => !h)}
+        showOverlaps={showOverlaps}
+        onToggleOverlaps={() => setShowOverlaps((o) => !o)}
         onCopyLink={handleCopyLink}
         onDownloadPng={handleDownloadPng}
-        onDownloadSvg={() => downloadSvg(design.colors, { hideOutlines })}
+        onDownloadSvg={() =>
+          downloadSvg(design.colors, { hideOutlines, showOverlaps })
+        }
       />
 
       <main className="workspace">
@@ -160,6 +167,7 @@ export default function App() {
           <Kite
             colors={design.colors}
             hideOutlines={hideOutlines}
+            showOverlaps={showOverlaps}
             onPanelClick={handlePanelClick}
             blockedPanels={blockedPanels}
           />
