@@ -66,11 +66,24 @@ npm run dev        # start a dev server with live reload
 npm test           # run the unit and component tests (Vitest)
 npm run build      # build the static site into dist/
 npm run preview    # serve dist/ locally to check the build
-npm run deploy     # build and publish dist/ to the gh-pages branch on GitHub
 ```
 
-The site is meant for GitHub Pages at `/compass-rose-colorizer/`. If the
-repository has a different name, change `base` in `vite.config.js`.
+## Deployment
+
+The site is published to GitHub Pages at
+`https://<your-github-user>.github.io/compass-rose-colorizer/`.
+
+The GitHub Actions workflow `.github/workflows/deploy.yml` deploys it. Each
+push to `main` runs the tests, builds the site, and publishes `dist/`. If a
+test fails, the site isn't deployed. To run the workflow by hand, open the
+repo's **Actions** tab, choose **Deploy to GitHub Pages**, and click
+**Run workflow**.
+
+One-time setup: in the GitHub repo, open **Settings > Pages** and set
+**Source** to **GitHub Actions**.
+
+The site's path comes from the repository name. If you rename the
+repository, change `base` in `vite.config.js` to match.
 
 ## Project layout
 
@@ -84,6 +97,7 @@ repository has a different name, change `base` in `vite.config.js`.
 | `src/components/` | `Kite`, `Palette`, and `Toolbar` React components. |
 | `src/App.jsx` | Connects everything and keeps the URL in sync. |
 | `public/` | Background photos and the logo. |
+| `.github/workflows/deploy.yml` | Tests, builds, and deploys to GitHub Pages. |
 
 ### Changing the palette
 
