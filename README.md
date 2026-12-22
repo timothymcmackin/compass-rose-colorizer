@@ -1,0 +1,103 @@
+# Compass Rose Rev Colorizer
+
+A single-page web app for trying out color schemes on the Compass Rose Rev
+kite by [Flying Smiles Kites](http://flyingsmileskites.com).
+
+## What it does
+
+1. Pick a color from the palette on the left.
+2. Click a panel on the kite to paint it.
+3. Save the design as a link, or download it as a PNG or SVG.
+
+### Rules
+
+- **Center panel:** the large, oddly shaped center panel can be only
+  **white or black**. With any other color selected, the cursor shows
+  "not allowed", and clicking shows a short message.
+- **Strips:** the thin strips can be any palette color.
+- **Mirror wings** (on by default): painting a strip on one wing also paints
+  the matching strip on the other wing. Turn it off to paint wings separately.
+
+### Toolbar
+
+| Control | What it does |
+|---|---|
+| Undo / Redo | Steps through up to 50 changes. Shortcuts: Ctrl/Cmd+Z, and Shift+Ctrl/Cmd+Z or Ctrl+Y. |
+| Reset | Paints everything white. You can undo a reset. |
+| Mirror wings | Turns mirror painting on or off. |
+| Outlines | Shows or hides the black panel outlines. This also affects downloads. |
+| Background | Shows the kite against a photo. The PNG download includes it. |
+| Copy link | Copies a link that reopens this exact design. |
+| Download PNG | A high-resolution image (about 3,900 × 1,300 px) with the chosen background, or transparent with no background. |
+| Download SVG | The colored kite as a vector file, with no background. |
+
+## Saving designs
+
+There's no server and no account. The design is stored in the page address
+(the part after `#`), and the address updates as you paint. To save a design,
+bookmark the page or use **Copy link**. Opening the link restores the design.
+
+### Link format
+
+```
+#v1.<33 characters>[.bg=<background id>]
+```
+
+- `v1` is the format version.
+- Each of the 33 characters is one panel's color: its position in the palette
+  (`src/kite/palette.js`), written in base 36 (`0` is White, `3` is Black,
+  `i` is Gold). The panels are in the order of `PANEL_ORDER` in
+  `src/kite/panels.js`.
+- `bg=` is optional. It is a background id from `BACKGROUNDS` in
+  `src/kite/palette.js`.
+
+If a link is damaged, the unreadable parts fall back to white.
+
+> **Don't reorder `PANEL_ORDER` or `PALETTE`.** Saved links depend on these
+> orders. Add new panels or colors only at the end.
+
+## Development
+
+You need Node.js 20 or later.
+
+```sh
+npm install        # install dependencies
+npm run dev        # start a dev server with live reload
+npm test           # run the unit and component tests (Vitest)
+npm run build      # build the static site into dist/
+npm run preview    # serve dist/ locally to check the build
+npm run deploy     # build and publish dist/ to the gh-pages branch on GitHub
+```
+
+The site is meant for GitHub Pages at `/compass-rose-colorizer/`. If the
+repository has a different name, change `base` in `vite.config.js`.
+
+## Project layout
+
+| Path | Contents |
+|---|---|
+| `src/kite/panels.js` | Shape data for every panel, the mirror pairs, the center-panel color limit, and `PANEL_ORDER`. |
+| `src/kite/palette.js` | Palette colors and background images. |
+| `src/state/designReducer.js` | Painting, mirroring, the center-panel rule, reset, and undo/redo. |
+| `src/state/urlCodec.js` | Converts a design to a link and back. |
+| `src/export/exportImage.js` | SVG and PNG downloads. |
+| `src/components/` | `Kite`, `Palette`, and `Toolbar` React components. |
+| `src/App.jsx` | Connects everything and keeps the URL in sync. |
+| `public/` | Background photos and the logo. |
+
+### Changing the palette
+
+Edit `PALETTE` in `src/kite/palette.js`. Add colors at the end only.
+
+### Changing the kite shape
+
+The panel shapes come from the SVG in the original KitePaint project
+(`static.kitepaint`, branch `compass-rose-rev`). Each panel has:
+
+- `id`: `L-` (left wing) or `R-` (right wing) plus the strip name, or `center`.
+- `mirror`: the id of the matching panel on the other wing.
+- `transform`: the right wing is a mirrored copy of the left.
+- `allowed`: an optional list of color names that the panel accepts.
+
+If you add panels, append their ids to the end of `PANEL_ORDER`, and update
+the "33" in the tests.
